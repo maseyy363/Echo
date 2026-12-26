@@ -19,18 +19,30 @@ jobs:
         with:
           gradle-version: 9.2.0
 
-      - name: Unzip source
-        run: unzip -o echo-debug-1.21.11.zip
+      - name: Find source
+        run: |
+          find . -name '*.zip' -not -path './.git/*' -exec unzip -o -q {} -d unpacked \;
+          src=$(find . -path '*/src/main/java/dev/echodebug/EchoDebug.java' | while read -r f; do
+            p=${f%/src/main/java/dev/echodebug/EchoDebug.java}
+            if grep -qs '1\.21\.11' "$p/build.gradle.kts"; then echo "$p"; break; fi
+          done)
+          if [ -z "$src" ]; then
+            echo "Echo Debug 1.21.11 source not found. Files in the repo:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          echo "PROJECT=$src" >> "$GITHUB_ENV"
+          echo "Building $src"
 
       - name: Build
-        run: gradle -p echo-debug-1.21.11 build --stacktrace
+        run: gradle -p "$PROJECT" build --stacktrace
 
       - name: Check jar contents
-        run: unzip -l echo-debug-1.21.11/build/libs/echo-debug-0.1.0.jar | grep dev/echodebug/EchoDebug.class
+        run: unzip -l "$PROJECT/build/libs/echo-debug-0.1.0.jar" | grep dev/echodebug/EchoDebug.class
 
       - name: Upload jar
         uses: actions/upload-artifact@v7
         with:
           name: echo-debug
-          path: echo-debug-1.21.11/build/libs/echo-debug-0.1.0.jar
+          path: ${{ env.PROJECT }}/build/libs/echo-debug-0.1.0.jar
           if-no-files-found: error
