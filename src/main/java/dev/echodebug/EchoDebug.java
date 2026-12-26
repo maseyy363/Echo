@@ -62,8 +62,8 @@ public class EchoDebug extends Module {
 
     private final Map<Long, Hit> hits = new HashMap<>();
     private final ArrayDeque<int[]> queue = new ArrayDeque<>();
-    private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-    private final BlockPos.MutableBlockPos side = new BlockPos.MutableBlockPos();
+        private final BlockPos.Mutable pos = new BlockPos.Mutable();
+    private final BlockPos.Mutable side = new BlockPos.Mutable();
     private World lastLevel;
 
     private record Hit(int x, int z, int score) {}
