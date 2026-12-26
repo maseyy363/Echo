@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "echo-debug",
+  "version": "0.1.0",
+  "name": "Echo Debug",
+  "description": "Passive chunk scanner that beams chunks with signs of a base.",
+  "environment": "client",
+  "entrypoints": { "meteor": ["dev.echodebug.EchoAddon"] },
+  "depends": { "java": ">=21", "minecraft": "1.21.11", "meteor-client": "*" }
+}
